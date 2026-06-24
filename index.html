@@ -1,0 +1,460 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --green-900:#051a0d;--green-800:#0a3d1f;--green-700:#0d4d28;--green-600:#105c30;
+  --glass:rgba(255,255,255,0.07);--glass-b:rgba(255,255,255,0.12);
+  --text:#ffffff;--text-muted:rgba(255,255,255,0.6);--text-dim:rgba(255,255,255,0.35);
+  --accent:#7fffb2;--accent2:#54c8e8;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--green-800);}
+
+/* ── UPLOAD SCREEN ── */
+#uploadScreen{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--green-900) 0%,var(--green-800) 50%,var(--green-900) 100%);
+  padding:24px;
+}
+.upload-logo{font-size:48px;margin-bottom:12px;}
+.upload-title{font-size:26px;font-weight:700;color:var(--text);letter-spacing:.5px;text-align:center;}
+.upload-sub{font-size:13px;color:var(--text-muted);margin:6px 0 28px;text-align:center;max-width:420px;line-height:1.6;}
+.drop-zone{
+  width:100%;max-width:480px;
+  border:2px dashed rgba(127,255,178,0.4);border-radius:16px;
+  background:var(--glass);padding:40px 24px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  cursor:pointer;transition:all .25s;position:relative;
+}
+.drop-zone:hover,.drop-zone.over{border-color:var(--accent);background:rgba(127,255,178,0.06);}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.drop-icon{font-size:40px;}
+.drop-main{font-size:15px;font-weight:600;color:var(--text);}
+.drop-hint{font-size:12px;color:var(--text-muted);}
+.btn-browse{
+  margin-top:8px;background:linear-gradient(135deg,#1a8a5e,#0d5c3a);
+  color:#fff;border:none;border-radius:8px;padding:10px 28px;
+  font-size:13px;font-weight:600;cursor:pointer;letter-spacing:.5px;
+  transition:opacity .2s;pointer-events:none;
+}
+.drop-zone:hover .btn-browse{opacity:.9;}
+.upload-progress{display:none;width:100%;max-width:480px;margin-top:16px;}
+.prog-bar-bg{height:6px;background:rgba(255,255,255,0.12);border-radius:3px;overflow:hidden;}
+.prog-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;width:0%;transition:width .4s;}
+.prog-text{font-size:12px;color:var(--text-muted);margin-top:6px;text-align:center;}
+.sample-btn{
+  margin-top:20px;background:transparent;border:1px solid rgba(127,255,178,0.3);
+  color:var(--accent);border-radius:8px;padding:8px 20px;font-size:12px;
+  cursor:pointer;transition:all .2s;
+}
+.sample-btn:hover{background:rgba(127,255,178,0.08);}
+.upload-note{font-size:11px;color:var(--text-dim);margin-top:16px;text-align:center;max-width:380px;line-height:1.5;}
+
+/* ── DASHBOARD SCREEN ── */
+#dashScreen{display:none;background:linear-gradient(135deg,var(--green-900) 0%,var(--green-800) 40%,var(--green-900) 100%);min-height:100vh;padding:14px;color:var(--text);}
+.dash-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+.dash-title{font-size:18px;font-weight:700;color:var(--text);letter-spacing:.5px;}
+.dash-meta{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+#yearBadge{background:rgba(0,0,0,0.3);border-radius:6px;padding:3px 10px;font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;}
+.btn-upload-new{
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);
+  color:var(--text);border-radius:6px;padding:5px 12px;font-size:11px;cursor:pointer;transition:all .2s;
+}
+.btn-upload-new:hover{background:rgba(255,255,255,0.14);}
+
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--glass-b);border-radius:10px;padding:10px 14px;margin-bottom:12px;}
+.filter-bar label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-right:2px;}
+.filter-bar select{background:rgba(0,0,0,0.35);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;outline:none;}
+.filter-bar select option{background:#0d4d28;color:#fff;}
+.btn-reset{margin-left:auto;background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;border:none;border-radius:6px;padding:6px 16px;font-size:11px;font-weight:600;cursor:pointer;transition:opacity .2s;}
+.btn-reset:hover{opacity:.85;}
+
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px;}
+.kpi{border-radius:10px;padding:11px 13px;position:relative;overflow:hidden;}
+.kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:.8px;opacity:.7;margin-bottom:3px;}
+.kpi-value{font-size:20px;font-weight:700;line-height:1;}
+.kpi-sub{font-size:9px;opacity:.6;margin-top:3px;}
+.kpi-icon{position:absolute;right:8px;top:8px;font-size:24px;opacity:.15;}
+.kpi-1{background:linear-gradient(135deg,#1a6b8a,#0e4d6e);}
+.kpi-2{background:linear-gradient(135deg,#7b3fa0,#512b74);}
+.kpi-3{background:linear-gradient(135deg,#c05c1a,#8a3e10);}
+.kpi-4{background:linear-gradient(135deg,#1a8a5e,#0e6444);}
+.kpi-5{background:linear-gradient(135deg,#8a1a1a,#6e0e0e);}
+
+.chart-grid-3{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px;}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.card{background:var(--glass);border:1px solid var(--glass-b);border-radius:12px;padding:12px;}
+.card-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,0.75);margin-bottom:9px;display:flex;align-items:center;gap:6px;}
+.card-title .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+.top5-table{width:100%;border-collapse:collapse;}
+.top5-table th{font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:var(--text-dim);padding:3px 5px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:left;}
+.top5-table td{font-size:10px;padding:4px 5px;border-bottom:1px solid rgba(255,255,255,0.05);color:rgba(255,255,255,0.82);vertical-align:middle;}
+.top5-table tr:last-child td{border-bottom:none;}
+.rank-badge{display:inline-block;width:16px;height:16px;border-radius:50%;text-align:center;line-height:16px;font-size:8px;font-weight:700;}
+.seg-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.seg-item{display:flex;align-items:center;gap:3px;font-size:9px;color:var(--text-muted);}
+.seg-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
+
+.error-msg{color:#ff7f7f;font-size:12px;text-align:center;margin-top:12px;padding:8px 16px;background:rgba(255,0,0,0.1);border-radius:8px;border:1px solid rgba(255,100,100,0.2);}
+</style>
+
+<!-- UPLOAD SCREEN -->
+<div id="uploadScreen">
+  <div class="upload-logo">🧬</div>
+  <div class="upload-title">Biotech Dashboard</div>
+  <div class="upload-sub">Upload your Biotech Product Feasibility Study Excel file to instantly generate an interactive Power BI–style analytics dashboard.</div>
+
+  <div class="drop-zone" id="dropZone">
+    <input type="file" id="fileInput" accept=".xlsx,.xls" />
+    <div class="drop-icon">📊</div>
+    <div class="drop-main">Drop your Excel file here</div>
+    <div class="drop-hint">.xlsx or .xls — Biotech Feasibility Study format</div>
+    <div class="btn-browse">Browse File</div>
+  </div>
+
+  <div class="upload-progress" id="uploadProgress">
+    <div class="prog-bar-bg"><div class="prog-bar-fill" id="progFill"></div></div>
+    <div class="prog-text" id="progText">Reading file…</div>
+  </div>
+
+  <button class="sample-btn" onclick="loadSampleData()">▶ Load sample data (no file needed)</button>
+  <div class="upload-note">Expected columns: CLASS/INDICATION, Generic Name, Molecule Nature, Year-1 (V) through Year-5 (V). The dashboard auto-detects the header row.</div>
+  <div id="uploadError" class="error-msg" style="display:none;"></div>
+</div>
+
+<!-- DASHBOARD SCREEN -->
+<div id="dashScreen">
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">🧬 BIOTECH PRODUCT FEASIBILITY DASHBOARD</div>
+      <div class="dash-meta" id="dashMeta">Loading…</div>
+    </div>
+    <div class="hdr-right">
+      <span id="yearBadge">ALL YEARS</span>
+      <button class="btn-upload-new" onclick="showUpload()">⬆ Upload New File</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <label>Indication</label>
+    <select id="fClass"><option value="ALL">All Indications</option></select>
+    <label style="margin-left:8px;">Year</label>
+    <select id="fYear">
+      <option value="ALL">All Years</option>
+      <option value="0">Year 1</option><option value="1">Year 2</option>
+      <option value="2">Year 3</option><option value="3">Year 4</option>
+      <option value="4">Year 5</option>
+    </select>
+    <label style="margin-left:8px;">Molecule</label>
+    <select id="fMolecule"><option value="ALL">All Types</option></select>
+    <button class="btn-reset" onclick="resetFilters()">↺ Reset</button>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi kpi-1"><div class="kpi-label">5Y Total Revenue</div><div class="kpi-value" id="kTotal">—</div><div class="kpi-sub">BDT Crore</div><div class="kpi-icon">💰</div></div>
+    <div class="kpi kpi-2"><div class="kpi-label">Year 1 Revenue</div><div class="kpi-value" id="kY1">—</div><div class="kpi-sub">BDT Crore</div><div class="kpi-icon">📊</div></div>
+    <div class="kpi kpi-3"><div class="kpi-label">Year 5 Revenue</div><div class="kpi-value" id="kY5">—</div><div class="kpi-sub">BDT Crore</div><div class="kpi-icon">📈</div></div>
+    <div class="kpi kpi-4"><div class="kpi-label">Active SKUs</div><div class="kpi-value" id="kSKU">—</div><div class="kpi-sub">Products</div><div class="kpi-icon">💊</div></div>
+    <div class="kpi kpi-5"><div class="kpi-label">Y1→Y5 Growth</div><div class="kpi-value" id="kGrowth">—</div><div class="kpi-sub">Absolute</div><div class="kpi-icon">🚀</div></div>
+  </div>
+
+  <div class="chart-grid-3">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#7fffb2;"></span>Revenue by Indication — Year-wise Trend (BDT Crore)</div>
+      <div style="position:relative;height:220px;"><canvas id="trendChart" role="img" aria-label="Line chart showing revenue trend by indication over 5 years">Revenue by indication trend.</canvas></div>
+      <div class="seg-legend" id="segLegend"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#f7c843;"></span>Indication Share</div>
+      <div style="position:relative;height:200px;"><canvas id="pieChart" role="img" aria-label="Doughnut chart of indication revenue share">Indication share.</canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#54c8e8;"></span>Top 5 Products — Selected Indication &amp; Year</div>
+      <div style="position:relative;height:200px;"><canvas id="top5Chart" role="img" aria-label="Horizontal bar chart of top 5 products">Top 5 products.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#ff7f7f;"></span>Top 5 Products — 5Y Cumulative Table</div>
+      <div id="tableArea" style="overflow:auto;max-height:210px;"></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#b07fff;"></span>Portfolio Yearly Revenue (BDT Crore)</div>
+      <div style="position:relative;height:170px;"><canvas id="waterfallChart" role="img" aria-label="Bar chart of total portfolio revenue per year">Portfolio yearly revenue.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#ffb347;"></span>Molecule Type Distribution</div>
+      <div style="position:relative;height:170px;"><canvas id="molChart" role="img" aria-label="Doughnut of molecule type revenue share">Molecule distribution.</canvas></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let ALL_DATA = [];
+let trendChart, pieChart, top5Chart, waterfallChart, molChart;
+
+const CL_PALETTE = ['#e74c3c','#3498db','#f39c12','#9b59b6','#1abc9c','#e67e22','#2ecc71','#ff6b6b','#54c8e8','#f1c40f','#e91e63','#00bcd4'];
+let CL_COLORS = {};
+const MOL_COLORS = {'MAbs':'#7b68ee','Protein':'#20b2aa','Peptide':'#ff8c00','Blood Factors':'#dc143c','Glycoprotein':'#32cd32','Unknown':'#aaa'};
+const BAR_COLORS = ['#e74c3c','#f39c12','#3498db','#2ecc71','#9b59b6'];
+const RANK_COLORS = ['#f1c40f','#bdc3c7','#cd7f32','#85c1e9','#a9dfbf'];
+
+// ── DROP ZONE ──
+const dz = document.getElementById('dropZone');
+const fi = document.getElementById('fileInput');
+dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', ()=> dz.classList.remove('over'));
+dz.addEventListener('drop', e=>{ e.preventDefault(); dz.classList.remove('over'); if(e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); });
+fi.addEventListener('change', ()=>{ if(fi.files[0]) processFile(fi.files[0]); });
+
+function setProgress(pct, msg){
+  const pg = document.getElementById('uploadProgress');
+  pg.style.display = 'block';
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progText').textContent = msg;
+}
+function showError(msg){ const el=document.getElementById('uploadError'); el.style.display='block'; el.textContent=msg; }
+function clearError(){ document.getElementById('uploadError').style.display='none'; }
+
+function processFile(file){
+  clearError();
+  setProgress(10, 'Reading file…');
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      setProgress(40, 'Parsing Excel…');
+      const wb = XLSX.read(e.target.result, {type:'array'});
+      setProgress(65, 'Detecting data structure…');
+      const parsed = parseWorkbook(wb);
+      if(!parsed || parsed.length === 0){ showError('No valid data found. Check your file has CLASS/INDICATION and Year (V) columns.'); setProgress(0,''); return; }
+      setProgress(90, 'Building dashboard…');
+      ALL_DATA = parsed;
+      setTimeout(()=>{ setProgress(100,'Done!'); setTimeout(()=>{ initDashboard(file.name); }, 300); }, 400);
+    } catch(err){ showError('Parse error: '+err.message); setProgress(0,''); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function parseWorkbook(wb){
+  const sheetName = wb.SheetNames.find(n => n.toLowerCase().includes('master') || n.toLowerCase().includes('biotech') || n.toLowerCase().includes('feasibility')) || wb.SheetNames[0];
+  const ws = wb.Sheets[sheetName];
+  const raw = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+
+  // find header row — look for 'Generic Name' or 'CLASS'
+  let hdrRow = -1;
+  for(let i=0;i<Math.min(raw.length,20);i++){
+    const row = raw[i].map(c=>String(c).toLowerCase());
+    if(row.some(c=>c.includes('generic name')) && row.some(c=>c.includes('class'))){ hdrRow=i; break; }
+  }
+  if(hdrRow === -1){ throw new Error('Cannot find header row. Expected columns: CLASS/INDICATION, Generic Name, Year-1 (V)…'); }
+
+  const headers = raw[hdrRow].map(c=>String(c).trim());
+  const ci = h => headers.findIndex(x => x.toLowerCase().includes(h.toLowerCase()));
+
+  const clIdx = ci('CLASS'), gnIdx = ci('Generic Name'), molIdx = ci('Molecule');
+  const yIdx = [1,2,3,4,5].map(n => {
+    let idx = headers.findIndex(h => h.toLowerCase().replace(/\s/g,'').includes(`year-${n}(v)`) || h.toLowerCase().replace(/\s/g,'').includes(`year${n}(v)`));
+    if(idx === -1) idx = headers.findIndex(h => h.toLowerCase().includes(`year-${n}`) && h.toLowerCase().includes('v'));
+    return idx;
+  });
+
+  if(clIdx===-1 || gnIdx===-1){ throw new Error('Missing CLASS/INDICATION or Generic Name column.'); }
+  if(yIdx.every(i=>i===-1)){ throw new Error('Cannot find Year value columns (expected Year-1 (V) … Year-5 (V)).'); }
+
+  const data = [];
+  for(let i=hdrRow+1;i<raw.length;i++){
+    const row = raw[i];
+    const cl = String(row[clIdx]||'').trim();
+    const gn = String(row[gnIdx]||'').trim();
+    if(!cl || !gn || cl.length<2) continue;
+    if(!/[a-zA-Z]/.test(cl)) continue; // skip subtotal rows
+    const mol = molIdx>=0 ? String(row[molIdx]||'Unknown').trim() : 'Unknown';
+    const vals = yIdx.map(idx => idx>=0 ? (parseFloat(row[idx])||0)/1e7 : 0);
+    if(vals.every(v=>v===0)) continue;
+    data.push({ cl, name: gn.length>50?gn.slice(0,50):gn, mol, vals });
+  }
+  return data;
+}
+
+function initDashboard(filename){
+  // Build CL_COLORS from data
+  const classes = [...new Set(ALL_DATA.map(d=>d.cl))];
+  classes.forEach((c,i)=>{ CL_COLORS[c]=CL_PALETTE[i%CL_PALETTE.length]; });
+
+  // Populate filters
+  const fCl = document.getElementById('fClass');
+  fCl.innerHTML = '<option value="ALL">All Indications</option>';
+  classes.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; fCl.appendChild(o); });
+
+  const mols = [...new Set(ALL_DATA.map(d=>d.mol))];
+  const fMol = document.getElementById('fMolecule');
+  fMol.innerHTML = '<option value="ALL">All Types</option>';
+  mols.forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=m; fMol.appendChild(o); });
+
+  document.getElementById('dashMeta').textContent = `${filename} · ${classes.length} Indications · ${ALL_DATA.length} SKUs · 5-Year Horizon`;
+
+  ['fClass','fYear','fMolecule'].forEach(id => {
+    const el = document.getElementById(id);
+    el.removeEventListener('change', updateAll);
+    el.addEventListener('change', updateAll);
+  });
+
+  document.getElementById('uploadScreen').style.display = 'none';
+  document.getElementById('dashScreen').style.display = 'block';
+  updateAll();
+}
+
+function showUpload(){
+  document.getElementById('dashScreen').style.display = 'none';
+  document.getElementById('uploadScreen').style.display = 'flex';
+  document.getElementById('uploadProgress').style.display = 'none';
+  document.getElementById('progFill').style.width = '0%';
+  document.getElementById('fileInput').value = '';
+  clearError();
+}
+
+function getFilters(){
+  return { cls:document.getElementById('fClass').value, yr:document.getElementById('fYear').value, mol:document.getElementById('fMolecule').value };
+}
+function filtered(data,f){
+  return data.filter(d=>(f.cls==='ALL'||d.cl===f.cls)&&(f.mol==='ALL'||d.mol===f.mol));
+}
+function getYrIdx(f){ return f.yr==='ALL'?null:parseInt(f.yr); }
+function getVal(d,f){ const yi=getYrIdx(f); return yi!==null?d.vals[yi]:d.vals.reduce((a,b)=>a+b,0); }
+
+function updateKPIs(f){
+  const data=filtered(ALL_DATA,f); const yi=getYrIdx(f);
+  const tot=data.reduce((s,d)=>s+(yi!==null?d.vals[yi]:d.vals.reduce((a,b)=>a+b,0)),0);
+  const y1=data.reduce((s,d)=>s+d.vals[0],0), y5=data.reduce((s,d)=>s+d.vals[4],0);
+  document.getElementById('kTotal').textContent=tot.toFixed(2);
+  document.getElementById('kY1').textContent=y1.toFixed(2);
+  document.getElementById('kY5').textContent=y5.toFixed(2);
+  document.getElementById('kSKU').textContent=data.length;
+  document.getElementById('kGrowth').textContent=y1>0?((y5-y1)/y1*100).toFixed(1)+'%':'N/A';
+  const cls=[...new Set(ALL_DATA.map(d=>d.cl))];
+  const yrlabel=yi!==null?`YEAR ${yi+1} (${2026+yi+1})`:'ALL YEARS (2027–2031)';
+  document.getElementById('yearBadge').textContent=yrlabel;
+}
+
+function buildTrendChart(f){
+  const ctx=document.getElementById('trendChart').getContext('2d');
+  const cls_f=f.cls==='ALL'?[...new Set(ALL_DATA.map(d=>d.cl))]:[f.cls];
+  const datasets=cls_f.map(cl=>{
+    const data=ALL_DATA.filter(d=>d.cl===cl&&(f.mol==='ALL'||d.mol===f.mol));
+    const vals=[0,1,2,3,4].map(i=>+data.reduce((s,d)=>s+d.vals[i],0).toFixed(2));
+    return{label:cl,data:vals,borderColor:CL_COLORS[cl],backgroundColor:CL_COLORS[cl]+'33',borderWidth:2,pointRadius:4,tension:.35,fill:false};
+  }).filter(ds=>ds.data.some(v=>v>0));
+  document.getElementById('segLegend').innerHTML=datasets.map(ds=>`<span class="seg-item"><span class="seg-dot" style="background:${ds.borderColor};"></span>${ds.label.length>16?ds.label.slice(0,16)+'…':ds.label}</span>`).join('');
+  if(trendChart)trendChart.destroy();
+  trendChart=new Chart(ctx,{type:'line',data:{labels:['Y1','Y2','Y3','Y4','Y5'],datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{ticks:{color:'rgba(255,255,255,0.6)',font:{size:10}},grid:{color:'rgba(255,255,255,0.08)'}},y:{ticks:{color:'rgba(255,255,255,0.6)',font:{size:10},callback:v=>v+'Cr'},grid:{color:'rgba(255,255,255,0.08)'}}}}});
+}
+
+function buildPieChart(f){
+  const ctx=document.getElementById('pieChart').getContext('2d');
+  const yi=getYrIdx(f)??4;
+  const cls_f=f.cls==='ALL'?[...new Set(ALL_DATA.map(d=>d.cl))]:[f.cls];
+  const labels=[],vals=[],colors=[];
+  cls_f.forEach(cl=>{
+    const v=ALL_DATA.filter(d=>d.cl===cl&&(f.mol==='ALL'||d.mol===f.mol)).reduce((s,d)=>s+d.vals[yi],0);
+    if(v>0){labels.push(cl.length>16?cl.slice(0,16)+'…':cl);vals.push(+v.toFixed(2));colors.push(CL_COLORS[cl]);}
+  });
+  if(pieChart)pieChart.destroy();
+  pieChart=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:colors,borderWidth:2,borderColor:'rgba(0,0,0,0.3)'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'right',labels:{color:'rgba(255,255,255,0.7)',font:{size:9},boxWidth:9,padding:6}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed.toFixed(2)} Cr.`}}}}});
+}
+
+function buildTop5Chart(f){
+  const ctx=document.getElementById('top5Chart').getContext('2d');
+  const data=filtered(ALL_DATA,f);
+  const sorted=[...data].sort((a,b)=>getVal(b,f)-getVal(a,f)).slice(0,5);
+  const labels=sorted.map(d=>d.name.length>24?d.name.slice(0,24)+'…':d.name);
+  const vals=sorted.map(d=>+getVal(d,f).toFixed(2));
+  if(top5Chart)top5Chart.destroy();
+  top5Chart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:BAR_COLORS,borderRadius:5,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` BDT ${ctx.parsed.x.toFixed(2)} Cr.`}}},scales:{x:{ticks:{color:'rgba(255,255,255,0.6)',font:{size:9},callback:v=>v+'Cr'},grid:{color:'rgba(255,255,255,0.08)'}},y:{ticks:{color:'rgba(255,255,255,0.75)',font:{size:9}},grid:{display:false}}}}});
+}
+
+function buildTable(f){
+  const data=filtered(ALL_DATA,f);
+  const sorted=[...data].sort((a,b)=>b.vals.reduce((s,v)=>s+v,0)-a.vals.reduce((s,v)=>s+v,0)).slice(0,5);
+  document.getElementById('tableArea').innerHTML=`<table class="top5-table"><thead><tr><th>#</th><th>Product</th><th>Y1</th><th>Y2</th><th>Y3</th><th>Y4</th><th>Y5</th><th>Total</th></tr></thead><tbody>${sorted.map((d,i)=>{
+    const tot=d.vals.reduce((s,v)=>s+v,0).toFixed(2);
+    return`<tr><td><span class="rank-badge" style="background:${RANK_COLORS[i]}20;color:${RANK_COLORS[i]};border:1px solid ${RANK_COLORS[i]}55;">${i+1}</span></td><td>${d.name}<br><span style="font-size:8px;color:rgba(255,255,255,0.35);">${d.cl}·${d.mol}</span></td>${d.vals.map(v=>`<td>${v.toFixed(2)}</td>`).join('')}<td style="font-weight:700;color:#7fffb2;">${tot}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function buildWaterfall(f){
+  const ctx=document.getElementById('waterfallChart').getContext('2d');
+  const data=filtered(ALL_DATA,f);
+  const vals=[0,1,2,3,4].map(i=>+data.reduce((s,d)=>s+d.vals[i],0).toFixed(2));
+  if(waterfallChart)waterfallChart.destroy();
+  waterfallChart=new Chart(ctx,{type:'bar',data:{labels:['Y1\n2027','Y2\n2028','Y3\n2029','Y4\n2030','Y5\n2031'],datasets:[{data:vals,backgroundColor:['#3498db','#2ecc71','#f39c12','#9b59b6','#e74c3c'],borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` BDT ${ctx.parsed.y.toFixed(2)} Cr.`}}},scales:{x:{ticks:{color:'rgba(255,255,255,0.6)',font:{size:9}},grid:{display:false}},y:{ticks:{color:'rgba(255,255,255,0.6)',font:{size:9},callback:v=>v+'Cr'},grid:{color:'rgba(255,255,255,0.08)'}}}}});
+}
+
+function buildMolChart(f){
+  const ctx=document.getElementById('molChart').getContext('2d');
+  const yi=getYrIdx(f)??4;
+  const data=filtered(ALL_DATA,f);
+  const molMap={};
+  data.forEach(d=>{molMap[d.mol]=(molMap[d.mol]||0)+d.vals[yi];});
+  const labels=Object.keys(molMap).filter(k=>molMap[k]>0);
+  const vals=labels.map(k=>+molMap[k].toFixed(2));
+  const colors=labels.map(k=>MOL_COLORS[k]||'#aaaaaa');
+  if(molChart)molChart.destroy();
+  molChart=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:colors,borderWidth:2,borderColor:'rgba(0,0,0,0.3)'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'50%',plugins:{legend:{position:'right',labels:{color:'rgba(255,255,255,0.7)',font:{size:9},boxWidth:9,padding:6}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed.toFixed(2)} Cr.`}}}}});
+}
+
+function updateAll(){
+  const f=getFilters();
+  updateKPIs(f); buildTrendChart(f); buildPieChart(f); buildTop5Chart(f); buildTable(f); buildWaterfall(f); buildMolChart(f);
+}
+
+function resetFilters(){
+  document.getElementById('fClass').value='ALL';
+  document.getElementById('fYear').value='ALL';
+  document.getElementById('fMolecule').value='ALL';
+  updateAll();
+}
+
+// ── SAMPLE DATA ──
+function loadSampleData(){
+  clearError();
+  setProgress(30,'Loading sample data…');
+  ALL_DATA=[
+    {cl:'ANTICANCER',name:'Trastuzumab 440mg',mol:'MAbs',vals:[2.47,3.30,3.30,4.12,4.95]},
+    {cl:'ANTICANCER',name:'Pembrolizumab 100mg',mol:'MAbs',vals:[2.40,2.40,3.00,3.60,4.80]},
+    {cl:'ANTICANCER',name:'Rituximab 500mg',mol:'MAbs',vals:[1.35,1.80,2.25,2.70,3.60]},
+    {cl:'ANTICANCER',name:'Nivolumab 100mg',mol:'MAbs',vals:[1.74,1.74,1.74,2.17,3.04]},
+    {cl:'ANTICANCER',name:'Denosumab single vial',mol:'MAbs',vals:[1.31,1.57,2.10,2.36,2.62]},
+    {cl:'ANTICANCER',name:'Atezolizumab 840mg',mol:'MAbs',vals:[1.35,1.35,1.35,1.35,2.70]},
+    {cl:'ANTICANCER',name:'Ipilimumab 5mg',mol:'MAbs',vals:[0.00,1.50,1.87,2.62,3.37]},
+    {cl:'ANTIDIABETIC',name:'Insulin Glargine 100IU',mol:'Protein',vals:[3.00,3.33,3.49,3.74,4.16]},
+    {cl:'ANTIDIABETIC',name:'Insulin Aspart 70/30',mol:'Protein',vals:[1.65,1.73,1.86,1.90,1.98]},
+    {cl:'ANTIDIABETIC',name:'Insulin Human 70/30',mol:'Protein',vals:[1.49,1.56,1.71,1.74,1.87]},
+    {cl:'ANTIDIABETIC',name:'Tirzepatide 5mg',mol:'Peptide',vals:[0.94,1.10,1.26,1.42,1.57]},
+    {cl:'ANTIDIABETIC',name:'Semaglutide 2.4mg',mol:'Peptide',vals:[0.34,0.79,0.90,1.01,1.12]},
+    {cl:'CARDIOVASCULAR',name:'Tenecteplase 50mg',mol:'Glycoprotein',vals:[8.25,10.31,11.54,12.37,14.43]},
+    {cl:'CARDIOVASCULAR',name:'Inclisiran 284mg',mol:'Protein',vals:[0.72,0.78,0.90,1.08,1.20]},
+    {cl:'CARDIOVASCULAR',name:'Streptokinase 1.5MIU',mol:'Protein',vals:[0.67,0.84,0.94,1.01,1.18]},
+    {cl:'CARDIOVASCULAR',name:'Alteplase 50mg',mol:'Glycoprotein',vals:[0.45,0.49,0.56,0.67,0.75]},
+    {cl:'CARDIOVASCULAR',name:'Enoxaparin 8000IU',mol:'Blood Factors',vals:[0.12,0.15,0.17,0.18,0.21]},
+    {cl:'Anaemia & CKD',name:'Erythropoietin 5000IU',mol:'Protein',vals:[1.30,1.62,2.43,2.91,3.24]},
+    {cl:'Anaemia & CKD',name:'Darbepoetin 40mcg',mol:'Protein',vals:[0.00,1.35,1.69,2.02,2.70]},
+    {cl:'Anaemia & CKD',name:'Darbepoetin 60mcg',mol:'Protein',vals:[0.00,1.24,1.65,2.06,2.47]},
+    {cl:'Autoimmune disease',name:'Namilumab 80mg',mol:'MAbs',vals:[0.00,0.40,0.44,0.51,0.61]},
+    {cl:'Autoimmune disease',name:'Amlitelimab 250mg',mol:'MAbs',vals:[0.00,0.36,0.39,0.45,0.54]},
+    {cl:'ANTIMIGRAIN',name:'Fremanezumab 225mg',mol:'Protein',vals:[0.00,0.75,0.94,1.31,1.69]},
+    {cl:'ANTIMIGRAIN',name:'Erenumab 140mg',mol:'Protein',vals:[0.00,0.13,0.15,0.17,0.20]},
+    {cl:'ASHTMA & COPD',name:'Omalizumab 150mg',mol:'Protein',vals:[0.00,0.18,0.24,0.28,0.30]},
+    {cl:'Hepatitis',name:'Peginterferon 180mcg',mol:'Protein',vals:[0.00,0.09,0.10,0.11,0.13]},
+    {cl:'immunomodulating',name:'Glatiramer 40mg',mol:'Protein',vals:[0.00,0.03,0.03,0.03,0.04]},
+  ];
+  setProgress(80,'Building dashboard…');
+  setTimeout(()=>{ setProgress(100,'Done!'); setTimeout(()=>{ initDashboard('Sample Data'); },300); },400);
+}
+</script>
