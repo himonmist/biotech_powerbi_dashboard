@@ -28,7 +28,11 @@ Since admin auth is cookie-based, state-changing requests (`POST`/`PUT`/`PATCH`/
 
 ## Security headers
 
-Set globally in `next.config.mjs`: `Content-Security-Policy` (default-src 'self', no inline scripts, no framing), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, restrictive `Permissions-Policy`. Verified live against the running dev server.
+Set on every request in `src/middleware.ts`: `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, restrictive `Permissions-Policy`.
+
+`script-src` uses a fresh per-request nonce + `'strict-dynamic'` in production (Next.js's documented App Router CSP pattern — it auto-applies the nonce to the script tags it renders), with `'unsafe-eval'`/`'unsafe-inline'` allowed only outside production, since Next's dev-mode Fast Refresh runtime uses `eval()`.
+
+**Found and fixed during review — this one slipped past all 65 passing tests and was only caught by manually driving the app in a real browser**: the first version of this CSP shipped a static `script-src 'self'` with no nonce, no `'unsafe-eval'`, no `'strict-dynamic'`. That's stricter-looking but wrong for a Next.js app — Next's client runtime couldn't execute *at all* under it. Every test in the suite talks to route handlers directly, so nothing exercised the browser's actual CSP enforcement; the failure mode was also silent (no thrown error a test could catch) — the login form just fell back to a native HTML form GET submission with the credentials in the URL, and every other client-side interaction on the site would have been equally broken. Fixed by moving CSP generation into `src/middleware.ts` with the nonce/strict-dynamic pattern above, and covered going forward by `tests/unit/middleware.test.ts`, which asserts the production CSP has no `unsafe-eval`/`unsafe-inline` in `script-src` and the dev CSP does. Still worth a manual click-through after any further CSP change — this class of bug is specifically the kind unit/integration tests calling route handlers directly cannot see.
 
 ## Rate limiting & abuse resistance
 
